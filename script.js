@@ -1,75 +1,64 @@
-// 1. FUNGSI MEMBUKA UNDANGAN
+// script.js
+const params = new URLSearchParams(window.location.search);
+const guest = params.get("to");
+const guestEl = document.getElementById("guestName");
+if (guest && guestEl) {
+  guestEl.textContent = guest.trim();
+}
+
+const audio = document.getElementById("bgMusic");
+const musicBtn = document.getElementById("musicBtn");
+
 function openInvitation() {
-    // Sembunyikan Cover dengan Slide Up dan hilangkan visibility-nya
-    const cover = document.getElementById('cover');
-    cover.classList.add('slide-up');
-    
-    // Tampilkan Konten Utama
-    const content = document.getElementById('content');
-    content.classList.remove('content-hidden');
-    
-    // Putar Musik Otomatis
-    const audio = document.getElementById('bgMusic');
-    audio.play().catch(function(error) {
-        console.log("Autoplay dicegah oleh browser, musik akan menyala saat tombol diklik.");
+  const cover = document.getElementById("cover");
+  const content = document.getElementById("content");
+  if (cover) {
+    cover.classList.add("slide-up");
+    setTimeout(() => {
+      cover.style.display = "none";
+    }, 800);
+  }
+  if (content) content.classList.remove("content-hidden");
+  if (musicBtn) musicBtn.classList.remove("hidden");
+
+  if (audio) {
+    audio.play().then(() => {
+      if (musicBtn) musicBtn.textContent = "🎵";
+    }).catch(() => {
+      if (musicBtn) musicBtn.textContent = "🔇";
     });
-    
-    // Tampilkan Tombol Musik Floating
-    document.getElementById('musicBtn').classList.remove('hidden');
+  }
 }
 
-// 2. FUNGSI TOMBOL ON/OFF MUSIK
 function toggleMusic() {
-    const audio = document.getElementById('bgMusic');
-    const musicBtn = document.getElementById('musicBtn');
-    
-    if (audio.paused) {
-        audio.play();
-        musicBtn.innerHTML = "🎵";
-    } else {
-        audio.pause();
-        musicBtn.innerHTML = "⏸️";
-    }
+  if (!audio || !musicBtn) return;
+  if (audio.paused) {
+    audio.play().then(() => {
+      musicBtn.textContent = "🎵";
+    }).catch(() => {});
+  } else {
+    audio.pause();
+    musicBtn.textContent = "🔇";
+  }
 }
 
-// 3. MEMBACA NAMA TAMU OTOMATIS DARI URL (?to=Nama+Tamu)
-window.addEventListener('DOMContentLoaded', () => {
-    const urlParams = new URLSearchParams(window.location.search);
-    const guestName = urlParams.get('to');
-    
-    if (guestName) {
-        // Mengubah tanda '+' atau '%20' menjadi spasi normal
-        document.getElementById('guestName').innerText = decodeURIComponent(guestName);
-    } else {
-        // Nama default jika link dibagikan tanpa parameter nama tamu
-        document.getElementById('guestName').innerText = "Calon Tamu Undangan";
-    }
-});
+// Hitung mundur: Minggu, 27 Desember 2026 pukul 19.00 WITA (UTC+8)
+const targetDate = new Date("2026-12-27T19:00:00+08:00").getTime();
+const countdownEl = document.getElementById("countdown");
 
-// 4. HITUNG MUNDUR (COUNTDOWN) ACARA (02 Juli 2026)
-const targetDate = new Date("July 2, 2026 19:00:00").getTime();
+function updateCountdown() {
+  if (!countdownEl) return;
+  const diff = targetDate - Date.now();
+  if (diff <= 0) {
+    countdownEl.textContent = "Acara sedang berlangsung / telah selesai";
+    return;
+  }
+  const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+  const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+  const mins = Math.floor((diff / (1000 * 60)) % 60);
+  const secs = Math.floor((diff / 1000) % 60);
+  countdownEl.textContent = `${days} Hari ${hours} Jam ${mins} Menit ${secs} Detik`;
+}
 
-const countdownInterval = setInterval(function() {
-    const now = new Date().getTime();
-    const gap = targetDate - now;
-
-    // Kalkulasi Waktu
-    const days = Math.floor(gap / (1000 * 60 * 60 * 24));
-    const hours = Math.floor((gap % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-    const minutes = Math.floor((gap % (1000 * 60 * 60)) / (1000 * 60));
-    const seconds = Math.floor((gap % (1000 * 60)) / 1000);
-
-    // Tampilkan ke Elemen HTML
-    const countdownEl = document.getElementById("countdown");
-    if (countdownEl) {
-        countdownEl.innerHTML = days + " Hari  " + hours + " Jam  " + minutes + " Menit  " + seconds + " Detik ";
-    }
-
-    // Jika waktu habis
-    if (gap < 0) {
-        clearInterval(countdownInterval);
-        if (countdownEl) {
-            countdownEl.innerHTML = "Acara Sedang Berlangsung / Telah Selesai";
-        }
-    }
-}, 1000);
+updateCountdown();
+setInterval(updateCountdown, 1000);
